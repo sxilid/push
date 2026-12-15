@@ -107,6 +107,8 @@ input[type=checkbox]{accent-color:#fff}
 .two label{display:flex!important;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:10px;margin:0!important;font-weight:500!important}
 .two input{width:22px;height:22px;accent-color:var(--acc)}
 #dMsg{min-height:22px;margin-top:8px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+#dForm .exr{display:grid!important;grid-template-columns:1fr 42%;gap:10px;align-items:center}#dForm .exr span{font-size:14px;line-height:1.25}#dForm .exr input{margin:0!important}
 </style>
 <div class="cd">
 <button type="button" class="ringw" id="raceBtn" aria-label="races"><div class="ring"><b class="a" id="cdDays">—</b></div><span id="cdLbl"></span><i class="addb"></i></button>
@@ -129,7 +131,7 @@ input[type=checkbox]{accent-color:#fff}
 <label id="whereL" hidden><span data-t="where"></span><input id="fWhere"></label>
 <div class="two"><label><input type="checkbox" id="fPre"><span data-t="ateBefore"></span></label><label><input type="checkbox" id="fPost"><span data-t="ateAfter"></span></label></div>
 <label><span data-t="sleep"></span><input type="number" id="fSleep" min="0" max="16" step="0.5" inputmode="decimal"></label>
-<label><span data-t="times"></span><textarea id="fTimes" rows="2"></textarea></label>
+<div id="exRows"></div><label><span data-t="times"></span><textarea id="fTimes" rows="2"></textarea></label>
 <label><span data-t="notes"></span><textarea id="fNote" rows="2"></textarea></label>
 <label><span data-t="date"></span><input type="date" id="fDate" required></label>
 <button class="btn" type="submit" style="margin-top:14px;width:100%" data-t="save"></button>
@@ -557,8 +559,8 @@ const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100
 [['fFeel','vFeel'],['fPain','vPain']].forEach(([a,b])=>{fill($(a));$(a).addEventListener('input',()=>{fill($(a));$(b).textContent=$(a).value;$('whereL').hidden=+$('fPain').value===0})});
 $('dForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('dMsg');if(!db){m.textContent=u('noDb');return}
 const d=$('fDate').value,x=byDate(d);
-const rec={date:d,type:x&&!x.rest?T(x.t):'',feel:+$('fFeel').value,pain:+$('fPain').value,where:$('fWhere').value.trim(),sleep:$('fSleep').value,times:$('fTimes').value.trim(),note:$('fNote').value.trim(),pre:$('fPre').checked,post:$('fPost').checked,saved:new Date().toISOString()};
-m.textContent=u('saving');try{await db.doc('diary/'+d+'-'+Date.now()).set(rec);m.textContent=u('saved');['fWhere','fSleep','fTimes','fNote'].forEach(i=>$(i).value='');$('fPre').checked=$('fPost').checked=false}catch(x){m.textContent=u('err')}});
+const rec={date:d,type:x&&!x.rest?T(x.t):'',feel:+$('fFeel').value,pain:+$('fPain').value,where:$('fWhere').value.trim(),sleep:$('fSleep').value,times:[...document.querySelectorAll('[data-ex]')].filter(i=>i.value.trim()).map(i=>i.dataset.ex+': '+i.value.trim()+(/^Зал/.test((x&&x.t||[''])[0])&&/^[\d,.\s]+$/.test(i.value)?' '+T(['кг','kg']):'')).concat($('fTimes').value.trim()?[$('fTimes').value.trim()]:[]).join('\n'),note:$('fNote').value.trim(),pre:$('fPre').checked,post:$('fPost').checked,saved:new Date().toISOString()};
+m.textContent=u('saving');try{await db.doc('diary/'+d+'-'+Date.now()).set(rec);m.textContent=u('saved');const sb=e.target.querySelector('[type=submit]');sb.textContent=u('saved');setTimeout(()=>sb.textContent=u('save'),2000);document.querySelectorAll('[data-ex]').forEach(i=>i.value='');['fWhere','fSleep','fTimes','fNote'].forEach(i=>$(i).value='');$('fPre').checked=$('fPost').checked=false}catch(x){m.textContent=u('err')}});
 $('tSel').addEventListener('change',()=>{$('tCustom').hidden=$('tSel').value!=='other'});
 $('tForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('tMsg');if(!db){m.textContent=u('noDb');return}
 const rec={test:$('tSel').value,value:$('tVal').value.trim(),how:$('tHow').value.trim(),date:$('tDate').value};if(rec.test==='other'){rec.name=$('tName').value.trim();rec.unit=$('tUnit').value;if(!rec.name){$('tMsg').textContent=u('tName')+'?';return}}
@@ -566,7 +568,7 @@ m.textContent=u('saving');try{await db.doc('tests/'+rec.date+'-'+rec.test+'-'+Da
 $('dList').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!db)return;
 if(b.dataset.sure){try{await db.doc('diary/'+b.dataset.del).delete()}catch(x){}}else{b.dataset.sure=1;b.textContent=u('sure');setTimeout(()=>{b.dataset.sure='';b.textContent=u('del')},4000)}});
 
-function setLog(){const x=byDate($('fDate').value),gym=x&&!x.rest&&/^Зал/.test(x.t[0]),lab=document.querySelector('[data-t=times],[data-t=lifts]');lab.dataset.t=gym?'lifts':'times';lab.textContent=u(lab.dataset.t);$('fTimes').placeholder=gym?T(['Мост 4×5 · 60 кг\nВыпады 3×5 · гриф + 10 кг','Hip thrust 4×5 · 60 kg\nSplit squat 3×5 · bar + 10 kg']):T(['20 м с колодок: 3.52 / 3.48','20 m blocks: 3.52 / 3.48'])}
+function setLog(){const x0=byDate($('fDate').value),g0=x0&&!x0.rest&&/^Зал/.test(x0.t[0]),skip=/^(Разминка|Заминка|Йога|Снять|Начало|Техника|Warm|Cool|Yoga|Film|Start:|Technique)/;$('exRows').innerHTML=(x0&&!x0.rest?x0.items:[]).filter(it=>!skip.test(T(it))).map(it=>{const t=T(it),nm=t.split(/ · |, |\. | — /)[0],kg=(t.match(/≈\s*([\d,.]+)\s*(кг|kg)/)||[])[1]||'';return '<label class="exr"><span>'+esc(nm)+'</span><input data-ex="'+esc(nm)+'" '+(g0?'inputmode="decimal" placeholder="'+(kg?'≈'+kg+' ':'')+T(['кг','kg'])+'"':'placeholder="'+T(['сплиты: 21,8 / 22,1','splits: 21.8 / 22.1'])+'"')+'></label>'}).join('');const x=byDate($('fDate').value),gym=x&&!x.rest&&/^Зал/.test(x.t[0]),lab=document.querySelector('[data-t=times],[data-t=lifts]');lab.dataset.t=gym?'lifts':'times';lab.textContent=x0&&!x0.rest?T(['Ещё (по желанию)','Other (optional)']):u(lab.dataset.t);$('fTimes').placeholder=gym?T(['Мост 4×5 · 60 кг\nВыпады 3×5 · гриф + 10 кг','Hip thrust 4×5 · 60 kg\nSplit squat 3×5 · bar + 10 kg']):T(['20 м с колодок: 3.52 / 3.48','20 m blocks: 3.52 / 3.48'])}
 $('fDate').addEventListener('change',setLog);
 /* ---------- соревнования ---------- */
 let races=[];
@@ -612,7 +614,7 @@ if(e.target.closest('#bkExp')){const o={};for(let k=0;k<localStorage.length;k++)
 if(e.target.closest('#bkImp'))$('bkFile').click()});
 document.addEventListener('change',e=>{if(e.target.id!=='bkFile'||!e.target.files[0])return;e.target.files[0].text().then(t=>{const o=JSON.parse(t);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}).catch(()=>alert('Ошибка файла / bad file'))});
 addEventListener('hashchange',route);
-renderAll();
+renderAll();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 (async()=>{
 const tm=setTimeout(()=>{if(!db)$('dMsg').textContent=u('noDb')},10000);
