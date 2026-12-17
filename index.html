@@ -108,7 +108,8 @@ input[type=checkbox]{accent-color:#fff}
 .two input{width:22px;height:22px;accent-color:var(--acc)}
 #dMsg{min-height:22px;margin-top:8px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
-#dForm .exr{display:grid!important;grid-template-columns:1fr 42%;gap:10px;align-items:center}#dForm .exh{font-weight:600;font-size:15px;margin:16px 0 8px}#dForm .exr{margin-bottom:8px}#dForm .exr span{font-size:15px;line-height:1.25;font-weight:500}#dForm .exr input{margin:0!important}#dForm .exs{grid-template-columns:1fr!important;gap:6px}#dForm .reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}#dForm .reps input{text-align:center;padding-left:4px;padding-right:4px}
+#dForm .exr{display:grid!important;grid-template-columns:1fr 42%;gap:10px;align-items:center}#dDone .ddh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}#dDone .ddedit,#dDone .ddother{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}#dDone .ddother{margin-top:12px;width:100%;background:rgba(255,255,255,.06)}#dDone .ddty{display:block;margin-top:10px;font-size:16px}#dDone .ddt{margin-top:6px;font-size:14px;line-height:1.45;color:#e5e5ea}#dDone .ddm{margin-top:6px;font-size:13px;color:#aeaeb2}
+#dForm .exh{font-weight:600;font-size:15px;margin:16px 0 8px}#dForm .exr{margin-bottom:8px}#dForm .exr span{font-size:15px;line-height:1.25;font-weight:500}#dForm .exr input{margin:0!important}#dForm .exs{grid-template-columns:1fr!important;gap:6px}#dForm .reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}#dForm .reps input{text-align:center;padding-left:4px;padding-right:4px}
 </style>
 <div class="cd">
 <button type="button" class="ringw" id="raceBtn" aria-label="races"><div class="ring"><b class="a" id="cdDays">—</b></div><span id="cdLbl"></span><i class="addb"></i></button>
@@ -125,7 +126,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100
 </div>
 
 <h2 data-t="quickDiary"></h2>
-<form class="card" id="dForm" novalidate>
+<div class="card" id="dDone" hidden></div><form class="card" id="dForm" novalidate>
 <label><span data-t="feel"></span>: <span class="rv" id="vFeel">7</span>/10<input type="range" id="fFeel" min="1" max="10" value="7"></label>
 <label><span data-t="pain"></span>: <span class="rv" id="vPain">0</span>/10<input type="range" id="fPain" min="0" max="10" value="0"></label>
 <label id="whereL" hidden><span data-t="where"></span><input id="fWhere"></label>
@@ -562,8 +563,8 @@ const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100
 [['fFeel','vFeel'],['fPain','vPain']].forEach(([a,b])=>{fill($(a));$(a).addEventListener('input',()=>{fill($(a));$(b).textContent=$(a).value;$('whereL').hidden=+$('fPain').value===0})});
 $('dForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('dMsg');if(!db){m.textContent=u('noDb');return}
 const d=$('fDate').value||TODAY,x=byDate(d);
-const rec={date:d,type:x&&!x.rest?T(x.t):'',feel:+$('fFeel').value,pain:+$('fPain').value,where:$('fWhere').value.trim(),sleep:$('fSleep').value.replace(',','.'),times:[...document.querySelectorAll('#exRows [data-ex]')].map(r=>{const v=[...r.querySelectorAll('input')].map(i=>i.value.trim().replace(',','.'));if(!v.some(Boolean))return null;const u=r.dataset.u;return r.dataset.ex+': '+(u==='s'?v.map(z=>z||'–').join(' / ')+' '+T(['с','s']):v[0]+' '+(u==='kg'?T(['кг','kg']):T(['км/ч','km/h'])))}).filter(Boolean).concat($('fTimes').value.trim()?[$('fTimes').value.trim()]:[]).join('\n'),note:$('fNote').value.trim(),pre:$('fPre').checked,post:$('fPost').checked,saved:new Date().toISOString()};
-m.textContent=u('saving');try{await db.doc('diary/'+d+'-'+Date.now()).set(rec);m.textContent=u('saved');const sb=e.target.querySelector('[type=submit]');sb.textContent=u('saved');setTimeout(()=>sb.textContent=u('save'),2000);document.querySelectorAll('#exRows input').forEach(i=>i.value='');['fWhere','fSleep','fTimes','fNote'].forEach(i=>$(i).value='');$('fPre').checked=$('fPost').checked=false}catch(x){m.textContent=u('err')}});
+const rec={date:d,type:x&&!x.rest?T(x.t):'',feel:+$('fFeel').value,pain:+$('fPain').value,where:$('fWhere').value.trim(),sleep:$('fSleep').value.replace(',','.'),times:[...document.querySelectorAll('#exRows [data-ex]')].map(r=>{const v=[...r.querySelectorAll('input')].map(i=>i.value.trim().replace(',','.'));if(!v.some(Boolean))return null;const u=r.dataset.u;return r.dataset.ex+': '+(u==='s'?v.map(z=>z||'–').join(' / ')+' '+T(['с','s']):v[0]+' '+(u==='kg'?T(['кг','kg']):T(['км/ч','km/h'])))}).filter(Boolean).concat($('fTimes').value.trim()?[$('fTimes').value.trim()]:[]).join('\n'),note:$('fNote').value.trim(),pre:$('fPre').checked,post:$('fPost').checked,saved:new Date().toISOString(),ex:Object.fromEntries([...document.querySelectorAll('#exRows [data-ex]')].map(r=>[r.dataset.ex,[...r.querySelectorAll('input')].map(i=>i.value.trim())])),other:$('fTimes').value.trim()};
+m.textContent=u('saving');try{for(const o of entries.filter(o=>o.date===d&&o.id!==d))await db.doc('diary/'+o.id).delete();await db.doc('diary/'+d).set(rec);editing=false;m.textContent=u('saved');const sb=e.target.querySelector('[type=submit]');sb.textContent=u('saved');setTimeout(()=>sb.textContent=u('save'),2000);document.querySelectorAll('#exRows input').forEach(i=>i.value='');['fWhere','fSleep','fTimes','fNote'].forEach(i=>$(i).value='');$('fPre').checked=$('fPost').checked=false;showLog()}catch(x){m.textContent=u('err')}});
 $('tSel').addEventListener('change',()=>{$('tCustom').hidden=$('tSel').value!=='other'});
 $('tForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('tMsg');if(!db){m.textContent=u('noDb');return}
 const rec={test:$('tSel').value,value:$('tVal').value.trim(),how:$('tHow').value.trim(),date:$('tDate').value};if(rec.test==='other'){rec.name=$('tName').value.trim();rec.unit=$('tUnit').value;if(!rec.name){$('tMsg').textContent=u('tName')+'?';return}}
@@ -576,7 +577,7 @@ const rows=(x0&&!x0.rest?x0.items:[]).map(it=>{const k=kind(it[0]);if(!k)return'
 if(k[0]==='kg'){const kg=(t.match(/≈\s*([\d,.]+)\s*(кг|kg)/)||t.match(/([\d,.–]+)\s*(кг|kg)/)||[])[1]||'';return '<div class="exr" data-ex="'+esc(nm2)+'" data-u="kg"><span>'+esc(nm2)+'</span><input inputmode="decimal" placeholder="'+(kg?esc(kg)+' ':'')+T(['кг','kg'])+'"></div>'}
 if(k[0]==='kmh')return '<div class="exr" data-ex="'+esc(nm2)+'" data-u="kmh"><span>'+esc(nm2)+' · '+T(['скорость','speed'])+'</span><input inputmode="decimal" placeholder="16–18 '+T(['км/ч','km/h'])+'"></div>';
 let ins='';for(let q=1;q<=k[1];q++)ins+='<input inputmode="decimal" placeholder="'+q+'">';return '<div class="exr exs" data-ex="'+esc(nm2)+'" data-u="s"><span>'+esc(nm2)+' · '+T(['время, с','time, s'])+'</span><div class="reps">'+ins+'</div></div>'}).join('');$('exRows').innerHTML=rows?'<div class="exh">'+T(['Упражнения и нагрузки','Exercises and loads'])+'</div>'+rows:'';const x=byDate($('fDate').value),gym=x&&!x.rest&&/^Зал/.test(x.t[0]),lab=document.querySelector('[data-t=times],[data-t=lifts]');lab.dataset.t=gym?'lifts':'times';lab.textContent=x0&&!x0.rest?T(['Ещё (по желанию)','Other (optional)']):u(lab.dataset.t);$('fTimes').placeholder=rows?T(['Что-то ещё','Anything else']):gym?T(['Мост 4×5 · 60 кг\nВыпады 3×5 · гриф + 10 кг','Hip thrust 4×5 · 60 kg\nSplit squat 3×5 · bar + 10 kg']):T(['20 м с колодок: 3.52 / 3.48','20 m blocks: 3.52 / 3.48'])}
-$('fDate').addEventListener('change',setLog);
+$('fDate').addEventListener('change',()=>{editing=false;setLog();showLog()});
 /* ---------- соревнования ---------- */
 let races=[];
 const upcoming=()=>races.filter(r=>r.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1);
@@ -614,6 +615,7 @@ renderToday();renderPlan();renderTech();renderProg();renderMore();route()}
 [['lRu','ru'],['lEn','en']].forEach(([id,l])=>$(id).addEventListener('click',()=>{L=l;try{localStorage.setItem('lang',l)}catch(e){}renderAll()}));
 
 const LSget=c=>{try{return JSON.parse(localStorage.getItem('push_'+c)||'{}')}catch(e){return{}}},LSput=(c,o)=>localStorage.setItem('push_'+c,JSON.stringify(o)),SUBS={};
+(()=>{try{const o=LSget('diary'),n={};Object.values(o).forEach(r=>{if(r&&r.date&&(!n[r.date]||(r.saved||'')>(n[r.date].saved||'')))n[r.date]=r});if(Object.keys(o).length!==Object.keys(n).length||Object.keys(o).some(k=>!n[k]))LSput('diary',n)}catch(e){}})();
 const localDb={doc(p){const[c,id]=p.split('/');return{async set(d){const o=LSget(c);o[id]=d;LSput(c,o);(SUBS[c]||[]).forEach(f=>f())},async delete(){const o=LSget(c);delete o[id];LSput(c,o);(SUBS[c]||[]).forEach(f=>f())}}},
 collection(c){let ord=null;const q={orderBy(f,d){ord=[f,d];return q},onSnapshot(cb){const run=()=>{let docs=Object.entries(LSget(c)).map(([id,d])=>({id,data:()=>d}));if(ord)docs.sort((a,b)=>{const x=a.data()[ord[0]]||'',y=b.data()[ord[0]]||'';return(x<y?-1:x>y?1:0)*(ord[1]==='desc'?-1:1)});cb({docs})};(SUBS[c]=SUBS[c]||[]).push(run);run();return()=>{}}};return q}};
 document.addEventListener('click',e=>{const p=e.target.closest('[data-pb]');if(p){const i=+p.dataset.pb,v=prompt(T(['Новый результат','New result'])+' — '+T(PB[i][1]),PB[i][0]==='—'?'':PB[i][0]);if(v===null)return;let a=[];try{a=JSON.parse(localStorage.getItem('push_pb')||'[]')}catch(x){}a[i]=v.trim()||'—';localStorage.setItem('push_pb',JSON.stringify(a));PB[i][0]=a[i];renderAll();return}
@@ -621,6 +623,14 @@ const g=e.target.closest('#goalBox');if(g){const v=prompt(T(['Твои цели 
 if(e.target.closest('#bkExp')){const o={};for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n.startsWith('push_')||n==='lang')o[n]=localStorage.getItem(n)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='PUSH-backup-'+TODAY+'.json';a.click();return}
 if(e.target.closest('#bkImp'))$('bkFile').click()});
 document.addEventListener('change',e=>{if(e.target.id!=='bkFile'||!e.target.files[0])return;e.target.files[0].text().then(t=>{const o=JSON.parse(t);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}).catch(()=>alert('Ошибка файла / bad file'))});
+let editing=false;
+function showLog(){if(!$('dDone'))return;const d=$('fDate').value||TODAY,r=(entries||[]).find(o=>o.date===d),done=!!r&&!editing;$('dForm').hidden=done;$('dDone').hidden=!done;if(!done)return;
+const dt=new Date(d+'T12:00').toLocaleDateString(L==='en'?'en-GB':'ru-RU',{weekday:'short',day:'numeric',month:'short'});
+$('dDone').innerHTML='<div class="ddh"><span>✓ '+T(['Сохранено','Saved'])+' · '+esc(dt)+'</span><button type="button" id="dEdit" class="ddedit">'+T(['Изменить','Edit'])+'</button></div>'+(r.type?'<b class="ddty">'+esc(r.type)+'</b>':'')+(r.times?'<div class="ddt">'+esc(r.times).replace(/\n/g,'<br>')+'</div>':'')+'<div class="ddm">'+T(['Самочувствие','Feel'])+' '+r.feel+'/10 · '+T(['Боль','Pain'])+' '+r.pain+'/10'+(r.sleep?' · '+T(['Сон','Sleep'])+' '+esc(String(r.sleep))+' '+T(['ч','h']):'')+'</div>'+(r.note?'<div class="ddm">'+esc(r.note)+'</div>':'')+'<button type="button" id="dOther" class="ddother">'+T(['Записать другой день','Log another day'])+'</button>'}
+document.addEventListener('click',e=>{if(e.target.closest('#dEdit')){const d=$('fDate').value||TODAY,r=entries.find(o=>o.date===d);editing=true;setLog();showLog();if(!r)return;
+const set=(id,v)=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};set('fFeel',r.feel);set('fPain',r.pain);$('fWhere').value=r.where||'';$('fSleep').value=r.sleep||'';$('fNote').value=r.note||'';$('fPre').checked=!!r.pre;$('fPost').checked=!!r.post;
+let ex=r.ex,left=r.other||'';if(!ex){ex={};const L2=(r.times||'').split('\n').filter(Boolean),rest=[];L2.forEach(l=>{const row=[...document.querySelectorAll('#exRows [data-ex]')].find(w=>l.startsWith(w.dataset.ex+': '));if(row)ex[row.dataset.ex]=l.slice(row.dataset.ex.length+2).replace(/\s*(кг|kg|км\/ч|km\/h|с|s)$/,'').split(' / ').map(z=>z==='–'?'':z);else rest.push(l)});left=rest.join('\n')}$('fTimes').value=left;document.querySelectorAll('#exRows [data-ex]').forEach(row=>{const v=ex[row.dataset.ex]||[];row.querySelectorAll('input').forEach((i,k)=>i.value=v[k]||'')});$('dForm').scrollIntoView({behavior:'smooth',block:'start'})}
+if(e.target.closest('#dOther')){editing=true;showLog();$('fDate').focus()}});
 addEventListener('hashchange',route);
 renderAll();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -628,7 +638,7 @@ renderAll();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.
 const tm=setTimeout(()=>{if(!db)$('dMsg').textContent=u('noDb')},10000);
 db=localDb;if(localStorage.getItem('push_races')===null)localStorage.setItem('push_races',JSON.stringify({'2027-01-12-start':{date:'2027-01-12',name:'Race 12 Jan',place:'',events:['200 м','60 м?']}}));
 clearTimeout(tm);if(!db){$('dMsg').textContent=u('noDb');return}
-db.collection('diary').orderBy('date','desc').onSnapshot(s=>{entries=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderProg()},()=>{});
+db.collection('diary').orderBy('date','desc').onSnapshot(s=>{entries=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderProg();showLog()},()=>{});
 db.collection('tests').onSnapshot(s=>{tests=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderProg()},()=>{});
 document.querySelectorAll('.up .upb,#vNote').forEach(x=>x.hidden=true);
 db.collection('videos').orderBy('date','desc').onSnapshot(s=>{vids=s.docs.map(d=>Object.assign({vid:d.id},d.data()));renderVids()},()=>{});
